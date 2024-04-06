@@ -22,6 +22,9 @@
 
 #![warn(rust_2018_idioms)]
 
+#[cfg(feature = "serde")]
+mod serde_support;
+
 use ip_network::{IpNetwork, Ipv4Network, Ipv6Network};
 use ip_network_table_deps_treebitmap::IpLookupTable;
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr}; // forked from `treebitmap`
@@ -484,6 +487,46 @@ impl<T> IpNetworkTable<T> {
         for network in to_delete {
             self.remove(network);
         }
+    }
+}
+
+impl<T> Clone for IpNetworkTable<T>
+where
+    T: Clone,
+{
+    fn clone(&self) -> Self {
+        let mut clone = IpNetworkTable::new();
+        for (key, value) in self.iter() {
+            clone.insert(key, value.to_owned());
+        }
+        clone
+    }
+}
+
+impl<T> std::fmt::Debug for IpNetworkTable<T>
+where
+    T: std::fmt::Debug + Ord,
+{
+    fn fmt(&self, fmt: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let mut vself = self.iter().collect::<Vec<_>>();
+        vself.sort();
+
+        fmt.debug_set().entries(vself.iter()).finish()
+    }
+}
+
+impl<T> PartialEq for IpNetworkTable<T>
+where
+    T: Ord,
+{
+    fn eq(&self, other: &Self) -> bool {
+        let mut vself = self.iter().collect::<Vec<_>>();
+        vself.sort();
+
+        let mut vother = other.iter().collect::<Vec<_>>();
+        vother.sort();
+
+        vself == vother
     }
 }
 
