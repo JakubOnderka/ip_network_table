@@ -18,8 +18,8 @@ edition = "2018"
 maintenance = { status = "actively-developed" }
 
 [dependencies]
-ip_network = "0.4.0"
-ip_network_table-deps-treebitmap = "0.5.0"
+ip_network = { version = "0.4.1", default-features = false }
+ip_network_table-deps-treebitmap = { version = "0.5.0", features = ["alloc"] }
 
 [dev-dependencies]
 criterion = "0.3.0"
@@ -27,3 +27,7 @@ criterion = "0.3.0"
 [[bench]]
 name = "benchmark"
 harness = false
+
+[features]
+default = ["alloc"]
+alloc = []
